@@ -22,6 +22,7 @@
   --font-texte: 'Atkinson Hyperlegible', system-ui, sans-serif;
 
   --ease-doux: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-elastique: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @layer base {
@@ -50,6 +51,103 @@
   color: var(--color-crayon);
 }
 
+/* ---------------------------------------------------------------
+   Principes UI/UX d'EduPlan. Animations courtes (< 400 ms) et sobres.
+   --------------------------------------------------------------- */
+
+/* 3. Fondu + flou : les pages et blocs apparaissent en se précisant */
+@keyframes entree {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+}
+.entree {
+  animation: entree 320ms var(--ease-doux) both;
+}
+
+/* 1. Pulse au clic : un anneau part du bouton (classe ajoutée par pulse.ts) */
+.pulse {
+  transition: transform 120ms var(--ease-doux);
+}
+.pulse:active {
+  transform: scale(0.97);
+}
+@keyframes pulse-anneau {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-sapin) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-sapin) 0%, transparent);
+  }
+}
+.pulse[data-pulse] {
+  animation: pulse-anneau 380ms var(--ease-doux);
+}
+
+/* 2. Agrandir l'élément : léger zoom au survol de ce qui est cliquable */
+.agrandir {
+  transition: transform 200ms var(--ease-doux), box-shadow 200ms var(--ease-doux);
+}
+@media (hover: hover) {
+  .agrandir:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--color-encre) 35%, transparent);
+  }
+}
+
+/* 4. Effet élastique : la case cochée « rebondit » */
+@keyframes elastique {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+input[type='checkbox']:checked {
+  animation: elastique 350ms var(--ease-elastique);
+}
+.elastique {
+  transition: transform 300ms var(--ease-elastique);
+}
+
+/* 5. Révéler au masque : les titres se dévoilent de gauche à droite */
+@keyframes reveler {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.reveler {
+  animation: reveler 380ms var(--ease-doux) both;
+}
+
+/* 6. Flouter le fond : derrière la fenêtre d'ajout rapide */
+dialog.fenetre::backdrop {
+  background: color-mix(in srgb, var(--color-encre) 25%, transparent);
+  backdrop-filter: blur(6px);
+}
+dialog.fenetre[open] {
+  animation: entree 240ms var(--ease-elastique) both;
+}
+
+/* 9. Seuil de Doherty : squelette de chargement plutôt qu'un écran vide */
+@keyframes lueur {
+  50% {
+    opacity: 0.55;
+  }
+}
+.squelette {
+  background: var(--color-piste);
+  border-radius: 12px;
+  animation: lueur 1.2s ease-in-out infinite;
+}
+
+/* Accessibilité : on respecte le réglage « réduire les animations » */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -57,17 +155,9 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
-}
-
-/* Apparition douce des pages */
-@keyframes entree {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+  .agrandir:hover {
+    transform: none;
   }
-}
-.entree {
-  animation: entree 260ms var(--ease-doux) both;
 }
 
 /* Cercle de révision qui « respire » */

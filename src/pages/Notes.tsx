@@ -24,7 +24,7 @@ export default function Notes() {
     const valeur = Number(formulaire.valeur.replace(',', '.'))
     if (Number.isNaN(valeur) || valeur < 0 || valeur > 20) return
     setEnvoi(true)
-    await ajouterNote({
+    const envoiNote = ajouterNote({
       matiere_id: formulaire.matiere_id,
       valeur,
       sur: 20,
@@ -35,7 +35,7 @@ export default function Notes() {
       periode,
     })
     setFormulaire((f) => ({ ...f, valeur: '', intitule: '' }))
-    setEnvoi(false)
+    await envoiNote.finally(() => setEnvoi(false))
   }
 
   const champ = 'min-h-11 rounded-lg border border-trait bg-papier px-3'
@@ -52,7 +52,7 @@ export default function Notes() {
             key={p}
             type="button"
             onClick={() => setPeriode(p)}
-            className={`min-h-11 rounded-lg px-4 ${p === periode ? 'bg-encre text-papier' : 'border border-trait bg-feuille hover:bg-papier'}`}
+            className={`pulse min-h-11 rounded-lg px-4 ${p === periode ? 'bg-encre text-papier' : 'border border-trait bg-feuille hover:bg-papier'}`}
           >
             Trimestre {p}
           </button>
@@ -112,7 +112,7 @@ export default function Notes() {
                 ) : (
                   <>
                     Il te faut
-                    <span key={necessaire.toFixed(2)} className="entree block text-4xl" style={{ fontFamily: 'var(--font-titre)' }}>
+                    <span key={necessaire.toFixed(2)} className="reveler block text-4xl" style={{ fontFamily: 'var(--font-titre)' }}>
                       {formater(necessaire)}
                     </span>
                     au prochain contrôle
@@ -144,7 +144,7 @@ export default function Notes() {
                 Intitulé (facultatif)
                 <input className={champ} value={formulaire.intitule} onChange={(e) => setFormulaire({ ...formulaire, intitule: e.target.value })} />
               </label>
-              <button type="submit" disabled={envoi} className="min-h-11 rounded-lg bg-sapin px-4 font-bold text-papier transition-opacity disabled:opacity-60">
+              <button type="submit" disabled={envoi} className="pulse min-h-11 rounded-lg bg-sapin px-4 font-bold text-papier disabled:opacity-60">
                 Ajouter
               </button>
             </form>
