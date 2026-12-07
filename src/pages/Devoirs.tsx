@@ -16,8 +16,9 @@ export default function Devoirs() {
   const soumettre = async (e: FormEvent) => {
     e.preventDefault()
     if (!titre.trim()) return
-    await ajouterDevoir({ titre: titre.trim(), matiere_id: matiere || null, pour })
+    const envoi = ajouterDevoir({ titre: titre.trim(), matiere_id: matiere || null, pour })
     setTitre('')
+    await envoi
   }
   const champ = 'min-h-11 rounded-lg border border-trait bg-papier px-3'
 
@@ -43,7 +44,7 @@ export default function Devoirs() {
               Pour le
               <input type="date" className={champ} value={pour} onChange={(e) => setPour(e.target.value)} />
             </label>
-            <button type="submit" className="min-h-11 rounded-lg bg-sapin px-5 font-bold text-papier">Ajouter</button>
+            <button type="submit" className="pulse min-h-11 rounded-lg bg-sapin px-5 font-bold text-papier">Ajouter</button>
           </form>
         </Carte>
         <Carte titre="À faire"><ListeDevoirs devoirs={aFaire} /></Carte>

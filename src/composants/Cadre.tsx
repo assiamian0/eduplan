@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { AjoutRapide } from './AjoutRapide'
 
 const liens = [
   { to: '/', label: "Aujourd'hui" },
@@ -28,7 +29,7 @@ export function Cadre({ modeDemo, onDeconnexion }: { modeDemo: boolean; onDeconn
                   to={l.to}
                   end
                   className={({ isActive }) =>
-                    `relative inline-flex min-h-11 items-center px-3 no-underline transition-colors after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-sapin after:transition-transform after:duration-300 ${
+                    `pulse relative inline-flex min-h-11 items-center px-3 no-underline transition-colors after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-sapin after:transition-transform after:duration-300 ${
                       isActive ? 'text-encre after:scale-x-100' : 'text-crayon hover:text-encre after:scale-x-0'
                     }`
                   }
@@ -45,9 +46,10 @@ export function Cadre({ modeDemo, onDeconnexion }: { modeDemo: boolean; onDeconn
           )}
         </div>
       </nav>
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto max-w-6xl px-6 pt-10 pb-28">
         <Outlet />
       </main>
+      <AjoutRapide />
     </div>
   )
 }

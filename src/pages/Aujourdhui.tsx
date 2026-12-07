@@ -41,7 +41,7 @@ export default function Aujourdhui() {
                 return (
                   <li
                     key={c.id}
-                    className={`rounded-lg p-3 transition-opacity ${m ? FOND[m.couleur] : ''} ${enCours ? 'outline-2 outline-sapin' : ''} ${passe ? 'opacity-55' : ''}`}
+                    className={`agrandir rounded-lg p-3 ${m ? FOND[m.couleur] : ''} ${enCours ? 'outline-2 outline-sapin' : ''} ${passe ? 'opacity-55' : ''}`}
                   >
                     <b>{m?.nom}</b>
                     <span className="block text-sm">

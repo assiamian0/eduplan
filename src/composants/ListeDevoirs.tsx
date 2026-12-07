@@ -13,7 +13,7 @@ export function ListeDevoirs({ devoirs }: { devoirs: Devoir[] }) {
         const enRetard = !d.fait && joursAvant(d.pour) < 0
         return (
           <li key={d.id}>
-            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-papier">
+            <label className="agrandir flex min-h-11 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-papier">
               <input type="checkbox" checked={d.fait} onChange={() => basculerDevoir(d.id)} className="mt-0.5 size-5 shrink-0 accent-sapin" />
               <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <span className="barre-stylo" data-fait={d.fait}>{d.titre}</span>

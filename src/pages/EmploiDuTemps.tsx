@@ -18,7 +18,7 @@ export default function EmploiDuTemps() {
   const visibles = donnees.creneaux.filter((c) => c.semaine === 'toutes' || c.semaine === semaine)
 
   const bouton = (actif: boolean) =>
-    `min-h-11 rounded-lg px-4 transition-colors ${actif ? 'bg-encre text-papier' : 'bg-feuille border border-trait hover:bg-papier'}`
+    `pulse min-h-11 rounded-lg px-4 ${actif ? 'bg-encre text-papier' : 'bg-feuille border border-trait hover:bg-papier'}`
 
   return (
     <div className="entree">
@@ -65,7 +65,7 @@ export default function EmploiDuTemps() {
                   return (
                     <div
                       key={c.id}
-                      className={`entree absolute inset-x-1 overflow-hidden rounded-lg p-2 text-sm ${m ? FOND[m.couleur] : ''}`}
+                      className={`entree agrandir absolute inset-x-1 overflow-hidden rounded-lg p-2 text-sm hover:z-10 ${m ? FOND[m.couleur] : ''}`}
                       style={{ top: (minutes(c.debut) - DEBUT) * PX_MIN, height: (minutes(c.fin) - minutes(c.debut)) * PX_MIN - 4 }}
                     >
                       <b className="block">{m?.nom}</b>
