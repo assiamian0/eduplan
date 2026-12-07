@@ -16,6 +16,7 @@
   --color-bleu-gris: #d7dfe8;
   --color-terracotta: #f0d9cf;
   --color-lilas: #e6ddea;
+  --color-terracotta-fonce: #9a4a2e;
 
   --font-titre: 'Fraunces', Georgia, serif;
   --font-texte: 'Atkinson Hyperlegible', system-ui, sans-serif;
@@ -56,4 +57,26 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Apparition douce des pages */
+@keyframes entree {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.entree {
+  animation: entree 260ms var(--ease-doux) both;
+}
+
+/* Cercle de révision qui « respire » */
+@keyframes respire {
+  50% {
+    transform: scale(1.03);
+  }
+}
+.respire {
+  animation: respire 4s ease-in-out infinite;
+  transform-origin: center;
 }
