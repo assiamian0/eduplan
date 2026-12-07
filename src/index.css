@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+/* Palette « carnet » : voir la planche visuelle */
+@theme {
+  --color-papier: #f7f4ec;
+  --color-feuille: #fffdf8;
+  --color-trait: #d9d3c4;
+  --color-encre: #1f2a44;
+  --color-crayon: #5a6275;
+  --color-sapin: #2f5d50;
+  --color-piste: #e8e3d6;
+
+  /* Couleurs des matières, douces et personnalisables */
+  --color-sauge: #dce5d8;
+  --color-sable: #efe3cc;
+  --color-bleu-gris: #d7dfe8;
+  --color-terracotta: #f0d9cf;
+  --color-lilas: #e6ddea;
+
+  --font-titre: 'Fraunces', Georgia, serif;
+  --font-texte: 'Atkinson Hyperlegible', system-ui, sans-serif;
+
+  --ease-doux: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-papier);
+    color: var(--color-encre);
+    font-family: var(--font-texte);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titre);
+  }
+}
+
+/* Barre « au stylo » quand un devoir est fait */
+.barre-stylo {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0% 1.5px;
+  transition: background-size 280ms var(--ease-doux), color 280ms var(--ease-doux);
+}
+.barre-stylo[data-fait='true'] {
+  background-size: 100% 1.5px;
+  color: var(--color-crayon);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
