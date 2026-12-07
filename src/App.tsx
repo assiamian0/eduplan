@@ -1,60 +1,53 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import type { Session } from '@supabase/supabase-js'
+import { Cadre } from './composants/Cadre'
+import { FournisseurDonnees } from './donnees/contexte'
+import { depotDemo } from './donnees/demo'
+import { depotSupabase, supabase } from './donnees/supabase'
+import type { Depot } from './donnees/types'
+import Aujourdhui from './pages/Aujourdhui'
+import Connexion from './pages/Connexion'
+import Devoirs from './pages/Devoirs'
+import EmploiDuTemps from './pages/EmploiDuTemps'
+import Notes from './pages/Notes'
 
-type Devoir = { id: number; matiere: string; titre: string; pour: string; fait: boolean }
+function Application({ depot, modeDemo, onDeconnexion }: { depot: Depot; modeDemo: boolean; onDeconnexion?: () => void }) {
+  return (
+    <FournisseurDonnees depot={depot}>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Cadre modeDemo={modeDemo} onDeconnexion={onDeconnexion} />}>
+            <Route index element={<Aujourdhui />} />
+            <Route path="emploi-du-temps" element={<EmploiDuTemps />} />
+            <Route path="notes" element={<Notes />} />
+            <Route path="devoirs" element={<Devoirs />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </FournisseurDonnees>
+  )
+}
 
-const devoirsDemo: Devoir[] = [
-  { id: 1, matiere: 'Français', titre: 'Lecture chapitre 3', pour: 'demain', fait: true },
-  { id: 2, matiere: 'Maths', titre: 'Exercice 12 p. 84', pour: 'jeudi', fait: false },
-  { id: 3, matiere: 'SVT', titre: 'Exposé sur les volcans', pour: 'lundi', fait: false },
-]
+function AvecSupabase() {
+  const client = supabase!
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
+
+  useEffect(() => {
+    client.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = client.auth.onAuthStateChange((_e, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [client])
+
+  const userId = session?.user.id
+  const depot = useMemo(() => (userId ? depotSupabase(client, userId) : null), [client, userId])
+
+  if (session === undefined) return null
+  if (!depot) return <Connexion client={client} />
+  return <Application key={userId} depot={depot} modeDemo={false} onDeconnexion={() => client.auth.signOut()} />
+}
 
 export default function App() {
-  const [devoirs, setDevoirs] = useState(devoirsDemo)
-  const faits = devoirs.filter((d) => d.fait).length
-  const progression = Math.round((faits / devoirs.length) * 100)
-
-  const basculer = (id: number) =>
-    setDevoirs((ds) => ds.map((d) => (d.id === id ? { ...d, fait: !d.fait } : d)))
-
-  return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <header className="mb-10 border-b-[1.5px] border-encre pb-4">
-        <p className="text-sm uppercase tracking-widest text-crayon">Aujourd'hui</p>
-        <h1 className="text-5xl font-semibold">EduPlan</h1>
-      </header>
-
-      <section className="rounded-2xl border border-trait bg-feuille p-6">
-        <h2 className="mb-4 text-2xl font-semibold">
-          Il te reste {devoirs.length - faits} devoir{devoirs.length - faits > 1 ? 's' : ''}
-        </h2>
-        <ul className="flex flex-col gap-3">
-          {devoirs.map((d) => (
-            <li key={d.id}>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={d.fait}
-                  onChange={() => basculer(d.id)}
-                  className="size-5 accent-sapin"
-                />
-                <span className="barre-stylo" data-fait={d.fait}>
-                  {d.matiere} · {d.titre}
-                </span>
-                <span className="ml-auto text-sm text-sapin">{d.pour}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6 h-2 rounded bg-piste" aria-hidden="true">
-          <div
-            className="h-2 rounded bg-sapin transition-[width] duration-300 ease-doux"
-            style={{ width: `${progression}%` }}
-          />
-        </div>
-        <p className="mt-2 text-sm text-crayon">
-          Semaine : {faits} sur {devoirs.length} faits
-        </p>
-      </section>
-    </main>
-  )
+  const demo = useMemo(() => depotDemo(), [])
+  return supabase ? <AvecSupabase /> : <Application depot={demo} modeDemo />
 }
